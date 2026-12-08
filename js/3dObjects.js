@@ -53,12 +53,12 @@ const Object3D = function(x, y , z, size, type = 'cube') {
         ];
 
         this.faceTextures = [
-            "null", // front
-            "null", // top
-            "null", // right
-            "null", // bottom
-            "null", // left
-            "null" // back
+            "brick", // front
+            "brick", // top
+            "brick", // right
+            "brick", // bottom
+            "brick", // left
+            "brick" // back
         ];
     } else if (type == 'pyramid') {
         this.vertices = [
