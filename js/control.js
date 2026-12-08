@@ -179,7 +179,7 @@ function updateControls(dt) {
     let cosY = Math.cos(camera.rotationY);
 
     // Running
-    let currentSpeed = keys.shift ? runSpeed : moveSpeed;
+    let currentSpeed = keys.shift ? moveSpeed : runSpeed;
 
     let targetX = (forward * sinY + strafe * cosY) * currentSpeed;
 
