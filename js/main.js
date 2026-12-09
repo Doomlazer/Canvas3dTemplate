@@ -29,7 +29,7 @@ function init() {
         let x2 = getRandInt(mDist) - mDist / 2;
         let z2 = getRandInt(mDist) - mDist / 2;
 
-        cast.push(new Object3D(x1, -h/2, z1, h));
+        cast.push(new Object3D(x1, -h/2, z1, h, 'cube', 0, 0, 0));
         cast.push(new Object3D(x2, -h/2, z2, h, 'pyramid'));
     }
 

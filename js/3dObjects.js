@@ -1,3 +1,6 @@
+const Point2D = function(x,y) {this.x = x; this.y = y;}
+const Point3D = function(x, y ,z) {this.x = x; this.y = y; this.z = z;}
+
 const Camera = function(x = 0, y = -50, z = -500, focal_length = 600) {
     this.x = x;
     this.y = y;
@@ -7,14 +10,16 @@ const Camera = function(x = 0, y = -50, z = -500, focal_length = 600) {
     this.rotationZ = 0;
     this.focal_length = focal_length;
 }
-const Point2D = function(x,y) {this.x = x; this.y = y;}
-const Point3D = function(x, y ,z) {this.x = x; this.y = y; this.z = z;}
-const Object3D = function(x, y , z, size, type = 'cube') {
+
+const Object3D = function(x, y , z, size, type = 'cube', l = 0, h = 0, w = 0) {
     //Point3D.call(this, x, y, z);
     this.x = x;
     this.y = y;
     this.z = z;
     size *= 0.5;
+    l *= 0.5;
+    h *= 0.5;
+    w *= 0.5;
 
     this.rotationX = 0;
     this.rotationY = 0;
@@ -33,14 +38,14 @@ const Object3D = function(x, y , z, size, type = 'cube') {
 
     if (type == 'cube') {
         this.vertices = [
-            new Point3D(x - size, y - size, z - size),
-            new Point3D(x + size, y - size, z - size),
-            new Point3D(x + size, y + size, z - size), 
-            new Point3D(x - size, y + size, z - size),
-            new Point3D(x - size, y - size, z + size),
-            new Point3D(x + size, y - size, z + size),
-            new Point3D(x + size, y + size, z + size),
-            new Point3D(x - size, y + size, z + size)
+            new Point3D(x - size - l, y - size - h, z - size - w),
+            new Point3D(x + size + l, y - size - h, z - size - w),
+            new Point3D(x + size + l, y + size + h, z - size - w), 
+            new Point3D(x - size - l, y + size + h, z - size - w),
+            new Point3D(x - size - l, y - size - h, z + size + w),
+            new Point3D(x + size + l, y - size - h, z + size + w),
+            new Point3D(x + size + l, y + size + h, z + size + w),
+            new Point3D(x - size - l, y + size + h, z + size + w)
         ]
 
         this.faces = [
@@ -62,11 +67,11 @@ const Object3D = function(x, y , z, size, type = 'cube') {
         ];
     } else if (type == 'pyramid') {
         this.vertices = [
-            new Point3D(x, y - size, z),
-            new Point3D(x + size, y + size, z - size), 
-            new Point3D(x - size, y + size, z - size),
-            new Point3D(x + size, y + size, z + size),
-            new Point3D(x - size, y + size, z + size)
+            new Point3D(x, y - size - h, z),
+            new Point3D(x + size + l, y + size + h, z - size - w), 
+            new Point3D(x - size - l, y + size + h, z - size - w),
+            new Point3D(x + size + l, y + size + h, z + size + w),
+            new Point3D(x - size - l, y + size + h, z + size + w)
         ]
 
         this.faces = [

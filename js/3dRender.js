@@ -84,12 +84,12 @@ function drawSky() {
 }
 
 
+
 function drawGround(transform, focal, near) {
 
     const size = 21000;
     const groundY = 0;
 
-    // Four corners of the ground plane
     let vertices = [
         { x: -size, y: groundY, z: -size, u: -size, v: -size },
         { x:  size, y: groundY, z: -size, u:  size, v: -size },
@@ -99,6 +99,7 @@ function drawGround(transform, focal, near) {
 
     // Transform into camera space
     let points = vertices.map(p => {
+
         let t = transform(p);
 
         return {
@@ -110,45 +111,37 @@ function drawGround(transform, focal, near) {
         };
     });
 
-    // Two triangles
-    let faces = [
-        [0, 1, 2],
-        [0, 2, 3]
-    ];
+    // Clip the entire ground polygon against camera frustum
+    points = clipGroundFrustum(points, focal, near);
 
-    for (let face of faces) {
+    // Completely outside the camera view
+    if (points.length < 3) return;
 
-        let triangle = face.map(i => points[i]);
+    // Project clipped polygon
+    let projected = points.map(p => ({
 
-        // Clip against near plane
-        triangle = clipNearPlane(triangle, near);
+        x: screenWidth * 0.5 + p.x * focal / p.z,
+        y: screenHeight * 0.5 + p.y * focal / p.z,
 
-        if (triangle.length < 3) continue;
+        z: p.z,
 
-        // Project
-        let projected = triangle.map(p => ({
-            x: c.width * 0.5 + p.x * focal / p.z,
-            y: c.height * 0.5 + p.y * focal / p.z,
-            z: p.z,
-            u: p.u,
-            v: p.v
-        }));
+        u: p.u,
+        v: p.v
+    }));
 
-        // Triangulate clipped polygon
-        for (let i = 1; i < projected.length - 1; i++) {
+    // Triangulate clipped polygon
+    for (let i = 1; i < projected.length - 1; i++) {
 
-            drawTriangle(
-                projected[0],
-                projected[i],
-                projected[i + 1],
-                '#397D35',
-                null,
-                shadeGround
-            );
-        }
+        drawTriangle(
+            projected[0],
+            projected[i],
+            projected[i + 1],
+            '#397D35',
+            null,
+            shadeGround
+        );
     }
 }
-
 
 function shadeGround(worldX, worldZ, depth) {
 
@@ -332,8 +325,8 @@ function render() {
             // BACKFACE CULLING
             if (isBackface(points) && renderMode != 2) continue;
 
-            // Near-plane clipping
-            points = clipNearPlane(points, near);
+            // Full camera frustum clipping
+            points = clipGroundFrustum(points, focal, near);
 
             if (points.length < 3) continue;
 
@@ -801,6 +794,16 @@ function drawDepthLine(p1, p2, color = '#FFFFFF', lineWidth = 1) {
     let dx = p2.x - p1.x;
     let dy = p2.y - p1.y;
 
+    // Reject lines completely outside the screen
+    if (
+        Math.max(p1.x, p2.x) < 0 ||
+        Math.min(p1.x, p2.x) >= screenWidth ||
+        Math.max(p1.y, p2.y) < 0 ||
+        Math.min(p1.y, p2.y) >= screenHeight
+    ) {
+        return;
+    }
+
     let steps = Math.ceil(Math.max(
         Math.abs(dx),
         Math.abs(dy)
@@ -858,13 +861,15 @@ function drawDepthLine(p1, p2, color = '#FFFFFF', lineWidth = 1) {
     }
 }
 
+
 function sampleTexture(texture, u, v) {
 
-    let x = Math.floor(u * (texture.width - 1));
-    let y = Math.floor(v * (texture.height - 1));
+    // Repeat UV coordinates
+    u = ((u % 1) + 1) % 1;
+    v = ((v % 1) + 1) % 1;
 
-    x = Math.max(0, Math.min(texture.width - 1, x));
-    y = Math.max(0, Math.min(texture.height - 1, y));
+    let x = Math.floor(u * texture.width);
+    let y = Math.floor(v * texture.height);
 
     let index = (y * texture.width + x) * 4;
 
@@ -875,16 +880,16 @@ function sampleTexture(texture, u, v) {
     };
 }
 
-function generatePlanarUV(points) {
+function generatePlanarUV(points, textureScale = 100) {
 
-    // Find two edges that define the face's plane
-    let origin = points[0];
+    const origin = points[0];
 
     let axisU = null;
     let axisV = null;
 
-    // Find a non-zero first axis
+    // Find first axis
     for (let i = 1; i < points.length; i++) {
+
         let dx = points[i].x - origin.x;
         let dy = points[i].y - origin.y;
         let dz = points[i].z - origin.z;
@@ -892,18 +897,22 @@ function generatePlanarUV(points) {
         let length = Math.hypot(dx, dy, dz);
 
         if (length > 0.00001) {
+
             axisU = {
                 x: dx / length,
                 y: dy / length,
                 z: dz / length
             };
+
             break;
         }
     }
 
-    if (!axisU) return points.map(() => ({u: 0, v: 0}));
+    if (!axisU) {
+        return points.map(() => ({u: 0, v: 0}));
+    }
 
-    // Find a perpendicular second axis
+    // Find perpendicular second axis
     for (let i = 1; i < points.length; i++) {
 
         let dx = points[i].x - origin.x;
@@ -922,45 +931,33 @@ function generatePlanarUV(points) {
         let length = Math.hypot(vx, vy, vz);
 
         if (length > 0.00001) {
+
             axisV = {
                 x: vx / length,
                 y: vy / length,
                 z: vz / length
             };
+
             break;
         }
     }
 
-    if (!axisV) return points.map(() => ({u: 0, v: 0}));
+    if (!axisV) {
+        return points.map(() => ({u: 0, v: 0}));
+    }
 
-    // Project vertices onto the two axes
-    let coords = points.map(p => {
+    // Project onto face axes
+    return points.map(p => {
 
         let dx = p.x - origin.x;
         let dy = p.y - origin.y;
         let dz = p.z - origin.z;
 
         return {
-            u: dx * axisU.x + dy * axisU.y + dz * axisU.z,
-            v: dx * axisV.x + dy * axisV.y + dz * axisV.z
+            u: (dx * axisU.x + dy * axisU.y + dz * axisU.z) / textureScale,
+            v: (dx * axisV.x + dy * axisV.y + dz * axisV.z) / textureScale
         };
     });
-
-    // Find bounds
-    let minU = Math.min(...coords.map(p => p.u));
-    let maxU = Math.max(...coords.map(p => p.u));
-
-    let minV = Math.min(...coords.map(p => p.v));
-    let maxV = Math.max(...coords.map(p => p.v));
-
-    let width = maxU - minU || 1;
-    let height = maxV - minV || 1;
-
-    // Normalize UV coordinates
-    return coords.map(p => ({
-        u: (p.u - minU) / width,
-        v: (p.v - minV) / height
-    }));
 }
 
 function loadTexture(name, src) {
@@ -1044,4 +1041,73 @@ function createTransformPoint() {
             z: rz
         };
     };
+}
+
+
+function clipGroundFrustum(points, focal, near) {
+
+    const halfW = screenWidth * 0.5;
+    const halfH = screenHeight * 0.5;
+
+    const planes = [
+        p => p.z - near,                       // Near
+        p => p.x + p.z * halfW / focal,        // Left
+        p => p.z * halfW / focal - p.x,        // Right
+        p => p.y + p.z * halfH / focal,        // Top
+        p => p.z * halfH / focal - p.y         // Bottom
+    ];
+
+    for (const plane of planes) {
+
+        if (points.length === 0) break;
+
+        const result = [];
+
+        for (let i = 0; i < points.length; i++) {
+
+            const current = points[i];
+            const next = points[(i + 1) % points.length];
+
+            const d1 = plane(current);
+            const d2 = plane(next);
+
+            const currentInside = d1 >= 0;
+            const nextInside = d2 >= 0;
+
+            if (currentInside && nextInside) {
+
+                result.push(next);
+
+            } else if (currentInside && !nextInside) {
+
+                const t = d1 / (d1 - d2);
+
+                result.push({
+                    x: current.x + (next.x - current.x) * t,
+                    y: current.y + (next.y - current.y) * t,
+                    z: current.z + (next.z - current.z) * t,
+                    u: current.u + (next.u - current.u) * t,
+                    v: current.v + (next.v - current.v) * t
+                });
+
+            } else if (!currentInside && nextInside) {
+
+                const t = d1 / (d1 - d2);
+
+                result.push({
+                    x: current.x + (next.x - current.x) * t,
+                    y: current.y + (next.y - current.y) * t,
+                    z: current.z + (next.z - current.z) * t,
+                    u: current.u + (next.u - current.u) * t,
+                    v: current.v + (next.v - current.v) * t
+                });
+
+                result.push(next);
+            }
+        }
+
+        points = result;
+    }
+
+    return points;
 }
