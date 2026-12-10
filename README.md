@@ -1,10 +1,11 @@
 # Canvas3dTemplate
+
 A HTML Canvas JS template for 3D games
 
 [Click to view demo](https://doomlazer.github.io/Canvas3dTemplate)
 
-controls WASD + arrow keys or mouse look
+Movement controls: WASD + arrow keys or mouse look
 
-SHIFT to run
+SHIFT to walk
 
-NOTE: the 3D renderer was produced using an LLM
+NOTE: 3dObject.js and 3dRender were developed using an LLM.

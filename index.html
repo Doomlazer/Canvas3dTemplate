@@ -1,29 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <title>>canvas3dTemplate</title>
-</head>
-<style type="text/css">
-</style>
-<pre class="output"></pre>
-<body style="overflow: hidden; position: fixed;" onload="init()">
-  
-  <script type="text/javascript" src="./js/main.js"></script>
-  <script type="text/javascript" src="./js/util.js"></script>
-  <script type="text/javascript" src="./js/draw.js"></script>
-  <script type="text/javascript" src="./js/control.js"></script>
-  <script type="text/javascript" src="./js/3dObjects.js"></script>
-  <script type="text/javascript" src="./js/3dRender.js"></script>
-  
-  <div id="canvasDiv" style="cursor: none; padding: 0;margin: auto;display: block;width: 800px;">
-    <canvas tabindex='1' id="canvas" width="1" height="1" style="border:2px solid #000000;">
-      Your browser does not support the HTML5 canvas tag.
-    </canvas>
-  </div>
+  <head>
+    <title>>canvas3dTemplate</title>
+  </head>
+  <style type="text/css">
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+    canvas {
+      padding-left: 0;
+      padding-right: 0;
+      margin-left: 0;
+      margin-right: auto;
+      display: block;
+      cursor: default;
+    }
+  </style>
+  <body onload="init()">
+    
+    <script type="text/javascript" src="./js/main.js"></script>
+    <script type="text/javascript" src="./js/util.js"></script>
+    <script type="text/javascript" src="./js/draw.js"></script>
+    <script type="text/javascript" src="./js/control.js"></script>
+    <script type="text/javascript" src="./js/3dObjects.js"></script>
+    <script type="text/javascript" src="./js/3dRender.js"></script>
+    
+    <canvas id="canvas">Your browser does not support the HTML5 canvas tag.</canvas>
 
-  <script>
-    const c = document.getElementById("canvas");
-    const ctx = c.getContext("2d");
-  </script>
-</body>
+    <script>
+      const c = document.getElementById("canvas");
+      const ctx = c.getContext("2d");
+    </script>
+  </body>
 </html>

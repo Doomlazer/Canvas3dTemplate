@@ -1,6 +1,6 @@
 function doResize() {
-    c.width = getWidth() - 20;
-    c.height = getHeight() - 40;
+    c.width = getWidth();
+    c.height = getHeight();
     resizeRenderer();
 }
 

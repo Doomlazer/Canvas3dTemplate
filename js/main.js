@@ -14,6 +14,8 @@ function init() {
     window.addEventListener("keyup", doKeyUp);
     c.addEventListener("click", doClick);
     document.addEventListener("mousemove", doMouseMove);
+
+    doResize();
     
     loadTexture("brick", "textures/brick.jpg");
     loadTexture("wood", "textures/wood.jpg");
@@ -35,7 +37,6 @@ function init() {
 
     camera = new Camera();
 
-    doResize();
     initRenderer();
     requestAnimationFrame(frame);
 }

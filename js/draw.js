@@ -13,9 +13,9 @@ function draw() {
                 ctx.strokeText(i, p.x +(getWidth()/2), p.y+(getHeight()/2))
             }
         }
-     }
+    }
 
-    drawCursor();
+    //drawCursor();
 }
 
 function drawLine(l) {
